@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KING WORKOUT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#101117;
+    --bg-2:#15161D;
+    --card:#1E2027;
+    --card-2:#262932;
+    --line:#2A2D36;
+    --text:#F3F1ED;
+    --muted:#9A9CA5;
+    --orange:#FF7A30;
+    --orange-2:#FFB347;
+    --orange-dim:#3a2a1c;
+    --teal:#2DD4BF;
+    --teal-dim:#1a2e2c;
+    --gold:#FFC857;
+    --green:#34D399;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:'Inter',system-ui,-apple-system,sans-serif; -webkit-font-smoothing:antialiased;}
+  body{
+    padding-top:env(safe-area-inset-top);
+    padding-bottom:calc(env(safe-area-inset-bottom) + 24px);
+    min-height:100vh;
+    background:
+      radial-gradient(1200px 480px at 50% -120px, rgba(255,122,48,0.14), transparent 70%),
+      var(--bg);
+  }
+  .mono{font-family:'Space Mono',monospace;}
+
+  /* ---------- HEADER ---------- */
+  header{padding:26px 20px 14px; position:relative; overflow:hidden;}
+  .crown{
+    display:block; width:42px; height:auto; margin-bottom:8px;
+    filter:drop-shadow(0 2px 8px rgba(255,200,87,0.4));
+  }
+  header h1{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:46px; letter-spacing:0.04em; margin:0; line-height:0.95;
+    background:linear-gradient(100deg, var(--orange) 0%, var(--gold) 45%, var(--orange-2) 100%);
+    background-size:200% auto;
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    animation:shine 5s linear infinite;
+  }
+  @keyframes shine{to{background-position:200% center;}}
+  header p{margin:6px 0 0; color:var(--muted); font-size:13px;}
+
+  /* ---------- WEEK STRIP ---------- */
+  .tabs-wrap{padding:8px 0 16px;}
+  .tabs{
+    display:flex; gap:12px; overflow-x:auto; padding:6px 20px 10px;
+    scroll-snap-type:x proximate; -webkit-overflow-scrolling:touch;
+  }
+  .tabs::-webkit-scrollbar{display:none;}
+  .plate{
+    flex:0 0 auto; scroll-snap-align:start;
+    width:60px; height:74px; border-radius:16px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    background:linear-gradient(180deg, var(--card-2), var(--card));
+    border:1.5px solid var(--line);
+    color:var(--muted);
+    position:relative; cursor:pointer;
+    transition:transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    -webkit-user-select:none; user-select:none;
+  }
+  .plate .pday{font-family:'Bebas Neue',sans-serif; font-size:17px; letter-spacing:0.06em; line-height:1;}
+  .plate .pmeta{font-family:'Space Mono',monospace; font-size:8.5px; color:var(--muted); letter-spacing:0.02em;}
+  .plate .ring{position:absolute; top:6px; right:6px; width:16px; height:16px;}
+  .plate.gym{border-color:#4a3724;}
+  .plate.rest{border-color:#21413d;}
+  .plate.active.gym{
+    border-color:var(--orange);
+    box-shadow:0 0 0 3px rgba(255,122,48,0.14), 0 8px 22px rgba(255,122,48,0.28);
+    transform:translateY(-3px);
+  }
+  .plate.active.gym .pday{color:var(--orange);}
+  .plate.active.rest{
+    border-color:var(--teal);
+    box-shadow:0 0 0 3px rgba(45,212,191,0.14), 0 8px 22px rgba(45,212,191,0.25);
+    transform:translateY(-3px);
+  }
+  .plate.active.rest .pday{color:var(--teal);}
+  .plate:active{transform:scale(0.95);}
+  .plate.done-day::after{
+    content:'✓'; position:absolute; bottom:5px; right:7px;
+    font-size:10px; color:var(--green); font-weight:800;
+  }
+
+  main{padding:4px 20px 40px;}
+
+  /* ---------- DAY HEADER + PROGRESS ---------- */
+  .day-head{display:flex; align-items:center; gap:14px; margin-bottom:6px;}
+  .day-prog{position:relative; width:54px; height:54px; flex:0 0 auto;}
+  .day-prog svg{transform:rotate(-90deg);}
+  .day-prog .pct{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:'Space Mono',monospace; font-size:12px; font-weight:700; color:var(--text);
+  }
+  .day-titles h2{font-family:'Bebas Neue',sans-serif; font-size:26px; letter-spacing:0.02em; margin:0; line-height:1;}
+  .day-titles .day-sub{color:var(--muted); font-size:13px; margin-top:3px;}
+  .tag{
+    font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.05em;
+    padding:3px 9px; border-radius:20px; white-space:nowrap; margin-left:auto; align-self:flex-start;
+  }
+  .tag.gym{background:var(--orange-dim); color:var(--orange);}
+  .tag.rest{background:var(--teal-dim); color:var(--teal);}
+
+  .quickstats{display:flex; gap:8px; margin:14px 0 18px;}
+  .qs{
+    flex:1; background:linear-gradient(180deg,var(--card),var(--bg-2));
+    border:1px solid var(--line); border-radius:12px; padding:10px 8px; text-align:center;
+  }
+  .qs .v{font-family:'Bebas Neue',sans-serif; font-size:22px; color:var(--orange); line-height:1;}
+  .qs .l{font-size:9.5px; color:var(--muted); letter-spacing:0.05em; margin-top:4px; text-transform:uppercase;}
+
+  .rest-note{
+    background:linear-gradient(180deg,var(--card),var(--bg-2)); border:1px solid var(--line); border-radius:14px;
+    padding:18px; color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:18px;
+  }
+  .rest-note b{color:var(--text);}
+
+  .exlist{display:flex; flex-direction:column; gap:10px;}
+
+  .exercise{
+    background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden;
+    transition:border-color 0.2s, opacity 0.25s, transform 0.1s;
+  }
+  .exercise.done{opacity:0.5; border-color:#244031;}
+  .ex-row{display:flex; align-items:center; gap:11px; padding:13px 14px; cursor:pointer; min-height:48px;}
+  .ex-row:active{background:var(--card-2);}
+
+  .check{
+    flex:0 0 auto; width:26px; height:26px; border-radius:8px;
+    border:2px solid var(--line); background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    transition:all 0.18s ease; cursor:pointer; color:transparent;
+  }
+  .check:active{transform:scale(0.88);}
+  .exercise.done .check{background:var(--green); border-color:var(--green); color:#0c2418;}
+  .check svg{width:15px; height:15px;}
+
+  .ex-mid{flex:1; min-width:0;}
+  .ex-name{font-weight:600; font-size:15px; line-height:1.25;}
+  .exercise.done .ex-name{text-decoration:line-through; text-decoration-color:var(--muted);}
+  .ex-badges{display:flex; gap:5px; flex-wrap:wrap; margin-top:5px;}
+  .badge{
+    font-family:'Space Mono',monospace; font-size:8.5px; letter-spacing:0.03em;
+    padding:2px 6px; border-radius:5px; text-transform:uppercase;
+    background:var(--card-2); color:var(--muted);
+  }
+  .badge.compound{color:var(--orange); background:var(--orange-dim);}
+  .badge.muscle{color:var(--teal); background:var(--teal-dim);}
+
+  .ex-meta{font-family:'Space Mono',monospace; font-size:12px; color:var(--muted); flex:0 0 auto; text-align:right; line-height:1.3;}
+  .chev{flex:0 0 auto; width:18px; height:18px; color:var(--muted); transition:transform 0.2s ease;}
+  .exercise.open .chev{transform:rotate(180deg);}
+
+  .ex-panel{max-height:0; overflow:hidden; transition:max-height 0.3s ease; border-top:1px solid var(--line);}
+  .exercise.open .ex-panel{max-height:640px;}
+  .ex-panel-inner{padding:16px;}
+
+  .demo{
+    position:relative; width:100%; aspect-ratio:4/3; max-width:280px; margin:0 auto 10px;
+    border-radius:12px; overflow:hidden; background:#0e0f12; border:1px solid var(--line);
+  }
+  .demo img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+  .demo .frame-a{animation:fadeA 2.6s ease-in-out infinite;}
+  .demo .frame-b{animation:fadeB 2.6s ease-in-out infinite;}
+  @keyframes fadeA{0%,38%{opacity:1;}50%,88%{opacity:0;}100%{opacity:1;}}
+  @keyframes fadeB{0%,38%{opacity:0;}50%,88%{opacity:1;}100%{opacity:0;}}
+  .demo .fallback{
+    position:absolute; inset:0; display:none; align-items:center; justify-content:center;
+    color:var(--muted); font-size:13px; text-align:center; padding:16px; background:#0e0f12;
+  }
+  .equip-label{text-align:center; font-size:12px; color:var(--orange); margin-bottom:14px; font-weight:600;}
+
+  .cue{background:var(--card-2); border-radius:10px; padding:12px 14px; font-size:14px; line-height:1.55; margin-bottom:12px;}
+  .cue b{color:var(--orange);}
+
+  .stats{display:flex; gap:10px;}
+  .stat{flex:1; background:var(--card-2); border-radius:10px; padding:10px 12px; text-align:center;}
+  .stat .v{font-family:'Space Mono',monospace; font-weight:700; font-size:15px;}
+  .stat .l{font-size:10px; color:var(--muted); letter-spacing:0.03em; margin-top:2px;}
+
+  /* ---------- REST TIMER ---------- */
+  .timer{
+    margin-top:12px; background:linear-gradient(180deg,var(--bg-2),#0d0e13);
+    border:1px solid var(--line); border-radius:12px; padding:14px;
+    display:flex; align-items:center; gap:14px;
+  }
+  .timer-ring{position:relative; width:56px; height:56px; flex:0 0 auto;}
+  .timer-ring svg{transform:rotate(-90deg);}
+  .timer-time{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:'Space Mono',monospace; font-size:13px; font-weight:700;
+  }
+  .timer-body{flex:1;}
+  .timer-label{font-size:11px; color:var(--muted); letter-spacing:0.04em; text-transform:uppercase; margin-bottom:6px;}
+  .timer-btns{display:flex; gap:8px;}
+  .tbtn{
+    flex:1; border:none; border-radius:9px; padding:9px 0; font-family:'Inter',sans-serif;
+    font-weight:700; font-size:13px; cursor:pointer; transition:transform 0.1s, filter 0.15s;
+  }
+  .tbtn:active{transform:scale(0.96);}
+  .tbtn.start{background:var(--orange); color:#1a0f06;}
+  .tbtn.reset{background:var(--card-2); color:var(--muted);}
+
+  footer{padding:22px 20px 8px; color:var(--muted); font-size:12px; line-height:1.6; text-align:center;}
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="crown" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M6 40 L10 14 L22 28 L32 8 L42 28 L54 14 L58 40 Z"
+          fill="url(#cg)" stroke="#FFD98A" stroke-width="1.5" stroke-linejoin="round"/>
+    <rect x="6" y="40" width="52" height="6" rx="2" fill="url(#cg)" stroke="#FFD98A" stroke-width="1.5"/>
+    <circle cx="10" cy="13" r="3" fill="#FFE9B0"/><circle cx="32" cy="7" r="3.4" fill="#FFE9B0"/><circle cx="54" cy="13" r="3" fill="#FFE9B0"/>
+    <defs><linearGradient id="cg" x1="6" y1="8" x2="58" y2="46" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFC857"/><stop offset="1" stop-color="#FF7A30"/>
+    </linearGradient></defs>
+  </svg>
+  <h1>KING WORKOUT</h1>
+  <p>Mon–Fri training · weekends off. Tap a day, then an exercise.</p>
+</header>
+
+<div class="tabs-wrap"><div class="tabs" id="tabs"></div></div>
+
+<main id="main"></main>
+
+<footer>Build to failure on the last set only once your form is solid.</footer>
+
+<script>
+const IMG_BASE = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
+function demo(id){ return { a: IMG_BASE + id + "/0.jpg", b: IMG_BASE + id + "/1.jpg" }; }
+
+const WEEK = [
+  {
+    key:"mon", label:"MON", type:"gym",
+    title:"Lower Body A", sub:"Squat-dominant · cable + dumbbells",
+    exercises:[
+      {name:"Cable Front Squat", id:"Goblet_Squat", equip:"Functional Trainer (Cable)", kind:"compound", muscle:"Quads", sets:"4 × 8–10", rest:"2 min", cue:"Both pulleys low, hold the handles at chest height, step back for tension, squat down and <b>drive through your heels</b> to stand."},
+      {name:"Bulgarian Split Squat", id:"Split_Squat_with_Dumbbells", equip:"Dumbbells + Bench", kind:"compound", muscle:"Quads/Glutes", sets:"3 × 10/leg", rest:"90 sec", cue:"Rear foot on the bench, dumbbells at your sides, lower straight down, <b>drive through the front heel</b>."},
+      {name:"Dumbbell Step-Up", id:"Dumbbell_Step_Ups", equip:"Dumbbells + Bench", kind:"compound", muscle:"Quads/Glutes", sets:"3 × 10/leg", rest:"90 sec", cue:"Step fully onto the bench, drive through that heel to stand tall, <b>step down with control</b>."},
+      {name:"Dumbbell Walking Lunge", id:"Dumbbell_Lunges", equip:"Dumbbells", kind:"compound", muscle:"Quads/Glutes", sets:"3 × 10/leg", rest:"90 sec", cue:"Step long, drop the back knee, <b>push through the front heel</b> into the next step."},
+      {name:"Standing Calf Raise", id:"Standing_Calf_Raises", equip:"Dumbbells", kind:"accessory", muscle:"Calves", sets:"3 × 15", rest:"60 sec", cue:"Dumbbells at your sides, rise onto your toes, pause, <b>lower slowly</b> past neutral."},
+      {name:"Plank", id:"Plank", equip:"Bodyweight", kind:"core", muscle:"Core", sets:"3 × 45 sec", rest:"45 sec", cue:"Forearms down, body one straight line, <b>squeeze glutes and abs</b>."}
+    ]
+  },
+  {
+    key:"tue", label:"TUE", type:"gym",
+    title:"Upper Body Push", sub:"Chest · shoulders · triceps",
+    exercises:[
+      {name:"Multi-Press — Flat Chest Press", id:"Machine_Bench_Press", equip:"Instinct Multi-Press", kind:"compound", muscle:"Chest", sets:"4 × 8–10", rest:"2–3 min", cue:"Flat seat, press the handles straight out from chest height, <b>control the return</b>."},
+      {name:"Multi-Press — Incline Press", id:"Incline_Dumbbell_Press", equip:"Instinct Multi-Press", kind:"compound", muscle:"Upper Chest", sets:"3 × 10", rest:"2 min", cue:"Raise the back pad to an incline, press up and slightly back, <b>don't flare elbows</b> too wide."},
+      {name:"Dumbbell Shoulder Press", id:"Dumbbell_Shoulder_Press", equip:"Dumbbells", kind:"compound", muscle:"Shoulders", sets:"3 × 10", rest:"90 sec", cue:"Press straight overhead to lockout <b>without over-arching</b> your lower back."},
+      {name:"Chest Fly", id:"Dumbbell_Flyes", equip:"Pec Fly Machine", kind:"accessory", muscle:"Chest", sets:"3 × 12", rest:"60 sec", cue:"Slight elbow bend, bring the handles together in front of your chest, <b>squeeze and control</b> back."},
+      {name:"Triceps Extension", id:"Machine_Triceps_Extension", equip:"Triceps Machine", kind:"accessory", muscle:"Triceps", sets:"3 × 12", rest:"60 sec", cue:"Elbows pinned at your sides, extend fully, <b>squeeze the triceps</b> at the bottom."},
+      {name:"Lateral Raise", id:"Side_Lateral_Raise", equip:"Dumbbells", kind:"accessory", muscle:"Side Delts", sets:"3 × 15", rest:"60 sec", cue:"Slight elbow bend, raise to shoulder height, <b>lead with the elbows</b>."}
+    ]
+  },
+  {
+    key:"wed", label:"WED", type:"gym",
+    title:"Upper Body Pull", sub:"Back · rear delts · biceps",
+    exercises:[
+      {name:"Pull-Up", id:"Pullups", equip:"Functional Trainer Bar", kind:"compound", muscle:"Back", sets:"4 × 6–10", rest:"2–3 min", cue:"Pull your chest toward the bar, <b>lead with the elbows</b>, control the descent fully."},
+      {name:"Lat Pulldown", id:"Wide-Grip_Lat_Pulldown", equip:"Lat Pulldown", kind:"compound", muscle:"Lats", sets:"3 × 10", rest:"2 min", cue:"Wide grip, pull the bar to your upper chest, <b>lead with the elbows</b>, control the return."},
+      {name:"Seated Row", id:"Seated_Cable_Rows", equip:"Vertical Row", kind:"compound", muscle:"Mid-Back", sets:"3 × 10", rest:"90 sec", cue:"Sit tall, pull the handle to your torso, <b>squeeze shoulder blades</b> together."},
+      {name:"Dumbbell Bent-Over Row", id:"Bent_Over_Two-Dumbbell_Row", equip:"Dumbbells", kind:"compound", muscle:"Back", sets:"3 × 10", rest:"90 sec", cue:"Hinge to ~45°, flat back, row both dumbbells to your lower ribs, <b>squeeze at the top</b>."},
+      {name:"Rear Delt Fly", id:"Reverse_Machine_Flyes", equip:"Rear Delt Machine", kind:"accessory", muscle:"Rear Delts", sets:"3 × 15", rest:"60 sec", cue:"Arms wide, pull the handles back and slightly down, <b>squeeze your rear delts</b>."},
+      {name:"Bicep Curl", id:"Machine_Bicep_Curl", equip:"Bicep Machine", kind:"accessory", muscle:"Biceps", sets:"3 × 12", rest:"60 sec", cue:"Elbows fixed at your sides, curl <b>without swinging</b>, squeeze at the top."}
+    ]
+  },
+  {
+    key:"thu", label:"THU", type:"gym",
+    title:"Lower Body B", sub:"All-machine · cable column + leg stations",
+    exercises:[
+      {name:"Cable Pull-Through", id:"Pull_Through", equip:"Functional Trainer (Cable)", kind:"compound", muscle:"Glutes/Hams", sets:"4 × 10–12", rest:"2 min", cue:"Rope on the lowest pulley, face away, rope between your legs. Push hips back with a flat back, then <b>drive hips forward</b> and squeeze your glutes."},
+      {name:"Cable Front Squat", id:"Goblet_Squat", equip:"Functional Trainer (Cable)", kind:"compound", muscle:"Quads", sets:"4 × 10", rest:"2 min", cue:"Both pulleys low, handles at chest height, step back for tension, squat and <b>drive through your heels</b> — the stack gives you real load."},
+      {name:"Cable Reverse Lunge", id:"Crossover_Reverse_Lunge", equip:"Functional Trainer (Cable)", kind:"compound", muscle:"Quads/Glutes", sets:"3 × 10/leg", rest:"90 sec", cue:"Hold a low cable handle at your chest, step back into a lunge, <b>push through the front heel</b> to return."},
+      {name:"Standing Leg Curl", id:"Standing_Leg_Curl", equip:"Functional Trainer (Ankle Strap)", kind:"accessory", muscle:"Hamstrings", sets:"3 × 12/leg", rest:"60 sec", cue:"Ankle strap on the low pulley, face the machine, <b>curl your heel toward your glute</b>, control the return."},
+      {name:"Cable Glute Kickback", id:"One-Legged_Cable_Kickback", equip:"Functional Trainer (Ankle Strap)", kind:"accessory", muscle:"Glutes", sets:"3 × 12/leg", rest:"60 sec", cue:"Ankle strap low, face the machine, <b>drive your leg straight back</b> and squeeze the glute, return slowly."},
+      {name:"Hanging Knee Raise", id:"Hanging_Leg_Raise", equip:"Functional Trainer Bar", kind:"core", muscle:"Core", sets:"3 × 12", rest:"45 sec", cue:"Hang from the top bar, raise your knees toward your chest <b>without swinging</b>."}
+    ]
+  },
+  {
+    key:"fri", label:"FRI", type:"gym",
+    title:"Full Body", sub:"Compound strength · all stations",
+    exercises:[
+      {name:"Cable Front Squat (lighter)", id:"Goblet_Squat", equip:"Functional Trainer (Cable)", kind:"compound", muscle:"Quads", sets:"3 × 10", rest:"2 min", cue:"Same setup as Monday, lighter stack, <b>focus on a brisk tempo</b> out of the bottom."},
+      {name:"Multi-Press — Flat Press (lighter)", id:"Machine_Bench_Press", equip:"Instinct Multi-Press", kind:"compound", muscle:"Chest", sets:"3 × 10", rest:"2 min", cue:"Controlled tempo, full range, <b>light pause</b> at the chest each rep."},
+      {name:"Seated Row (lighter)", id:"Seated_Cable_Rows", equip:"Vertical Row", kind:"compound", muscle:"Back", sets:"3 × 10", rest:"90 sec", cue:"Pull to your torso, <b>squeeze at the top</b> of every rep."},
+      {name:"Cable Pull-Through (lighter)", id:"Pull_Through", equip:"Functional Trainer (Cable)", kind:"compound", muscle:"Glutes/Hams", sets:"3 × 12", rest:"90 sec", cue:"Same hinge as Thursday, lighter stack, <b>focus on a clean hinge pattern</b>."},
+      {name:"Face Pull", id:"Face_Pull", equip:"Functional Trainer", kind:"accessory", muscle:"Rear Delts", sets:"2 × 15", rest:"60 sec", cue:"Rope on a high pulley, pull toward your face, elbows high, <b>rotate externally</b> at the end."},
+      {name:"Cable Wood Chop", id:"Standing_Cable_Wood_Chop", equip:"Functional Trainer", kind:"core", muscle:"Core", sets:"2 × 12/side", rest:"60 sec", cue:"High pulley to low, <b>rotate through your torso</b> diagonally across your body, control the return."}
+    ]
+  },
+  {
+    key:"sat", label:"SAT", type:"rest",
+    title:"Full Rest", sub:"No training today",
+    note:"Complete rest day — no gym. A light walk or easy cycling is fine if you feel like moving, but nothing structured.",
+    exercises:[]
+  },
+  {
+    key:"sun", label:"SUN", type:"rest",
+    title:"Full Rest", sub:"No training today",
+    note:"Complete rest day — no gym, no prescribed exercise. Sleep, recover, and let the week's training turn into progress.",
+    exercises:[]
+  }
+];
+
+// in-memory completion state (resets each session = each workout)
+const doneState = {};
+WEEK.forEach(d => { doneState[d.key] = new Set(); });
+
+const tabsEl = document.getElementById('tabs');
+const mainEl = document.getElementById('main');
+let activeKey = WEEK[0].key;
+let timerInt = null;
+
+function chevron(){return '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>';}
+function checkIcon(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';}
+
+function ringSVG(size, stroke, pct, color){
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const off = c * (1 - pct);
+  return `<svg width="${size}" height="${size}">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${stroke}"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}"
+      stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"
+      style="transition:stroke-dashoffset 0.4s ease"/>
+  </svg>`;
+}
+
+function dayProgress(d){
+  if (d.type !== 'gym' || !d.exercises.length) return 0;
+  return doneState[d.key].size / d.exercises.length;
+}
+
+function renderTabs(){
+  tabsEl.innerHTML = WEEK.map(d => {
+    const active = d.key === activeKey ? ' active' : '';
+    const pct = dayProgress(d);
+    const full = d.type==='gym' && pct===1 ? ' done-day' : '';
+    const ring = d.type==='gym'
+      ? `<div class="ring">${ringSVG(16,2.5,pct, pct===1?'var(--green)':'var(--orange)')}</div>` : '';
+    const meta = d.type==='gym' ? `${doneState[d.key].size}/${d.exercises.length}` : 'OFF';
+    return `<div class="plate ${d.type}${active}${full}" data-key="${d.key}">
+      ${ring}
+      <span class="pday">${d.label}</span>
+      <span class="pmeta">${meta}</span>
+    </div>`;
+  }).join('');
+  tabsEl.querySelectorAll('.plate').forEach(el => {
+    el.addEventListener('click', () => { activeKey = el.dataset.key; stopTimer(); renderTabs(); renderMain(); });
+  });
+}
+
+function exerciseCard(ex, uid, isDone){
+  const badges = `<span class="badge ${ex.kind==='compound'?'compound':''}">${ex.kind}</span>`
+    + `<span class="badge muscle">${ex.muscle}</span>`;
+  return `<div class="exercise ${isDone?'done':''}" id="${uid}">
+    <div class="ex-row">
+      <button class="check" data-check="${uid}" aria-label="mark done">${checkIcon()}</button>
+      <div class="ex-mid" data-toggle="${uid}">
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-badges">${badges}</div>
+      </div>
+      <div class="ex-meta" data-toggle="${uid}">${ex.sets}</div>
+      <div data-toggle="${uid}">${chevron()}</div>
+    </div>
+    <div class="ex-panel"><div class="ex-panel-inner"></div></div>
+  </div>`;
+}
+
+function panelHTML(ex){
+  const img = demo(ex.id);
+  const secs = parseRest(ex.rest);
+  return `
+    <div class="demo">
+      <img class="frame-a" src="${img.a}" loading="lazy" alt="${ex.name} start">
+      <img class="frame-b" src="${img.b}" loading="lazy" alt="${ex.name} end">
+      <div class="fallback">Demo image unavailable — follow the cue below.</div>
+    </div>
+    <div class="equip-label">${ex.equip}</div>
+    <div class="cue">${ex.cue}</div>
+    <div class="stats">
+      <div class="stat"><div class="v">${ex.sets}</div><div class="l">SETS × REPS</div></div>
+      <div class="stat"><div class="v">${ex.rest}</div><div class="l">REST</div></div>
+    </div>
+    <div class="timer" data-secs="${secs}">
+      <div class="timer-ring">${ringSVG(56,4,1,'var(--orange)')}<div class="timer-time">${fmt(secs)}</div></div>
+      <div class="timer-body">
+        <div class="timer-label">Rest Timer</div>
+        <div class="timer-btns">
+          <button class="tbtn start">Start ${secs}s</button>
+          <button class="tbtn reset">Reset</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function parseRest(r){
+  // take the first number; if it's in minutes, convert
+  const m = r.match(/(\d+)(?:\s*[–-]\s*\d+)?\s*(min|sec)/);
+  if(!m) return 90;
+  let n = parseInt(m[1]);
+  return m[2]==='min' ? n*60 : n;
+}
+function fmt(s){const m=Math.floor(s/60),sec=s%60;return m>0?`${m}:${String(sec).padStart(2,'0')}`:`${sec}s`;}
+
+function stopTimer(){ if(timerInt){clearInterval(timerInt); timerInt=null;} }
+
+function wireTimer(panel){
+  const box = panel.querySelector('.timer');
+  if(!box) return;
+  const total = parseInt(box.dataset.secs);
+  let remaining = total;
+  const timeEl = box.querySelector('.timer-time');
+  const ringWrap = box.querySelector('.timer-ring');
+  const startBtn = box.querySelector('.tbtn.start');
+  const resetBtn = box.querySelector('.tbtn.reset');
+  function paint(){
+    timeEl.textContent = fmt(remaining);
+    ringWrap.querySelector('svg').outerHTML = ringSVG(56,4, remaining/total, remaining<=5?'var(--green)':'var(--orange)');
+    // re-grab after outerHTML swap
+  }
+  function redraw(){
+    timeEl.textContent = fmt(remaining);
+    const pct = total ? remaining/total : 0;
+    const svg = ringWrap.querySelector('svg');
+    if(svg){
+      const r=(56-4)/2, c=2*Math.PI*r;
+      svg.children[1].setAttribute('stroke-dashoffset', c*(1-pct));
+      svg.children[1].setAttribute('stroke', remaining<=5 ? 'var(--green)':'var(--orange)');
+    }
+  }
+  startBtn.addEventListener('click', ()=>{
+    stopTimer();
+    if(remaining<=0) remaining=total;
+    startBtn.textContent='Running…';
+    timerInt=setInterval(()=>{
+      remaining--; redraw();
+      if(remaining<=0){ stopTimer(); startBtn.textContent='Done ✓'; timeEl.textContent='GO'; }
+    },1000);
+  });
+  resetBtn.addEventListener('click', ()=>{
+    stopTimer(); remaining=total; redraw(); startBtn.textContent=`Start ${total}s`;
+  });
+}
+
+function renderMain(){
+  const day = WEEK.find(d => d.key === activeKey);
+  const pct = dayProgress(day);
+  let html = `<div class="day-head">`;
+  if(day.type==='gym'){
+    html += `<div class="day-prog">${ringSVG(54,5,pct, pct===1?'var(--green)':'var(--orange)')}<div class="pct">${Math.round(pct*100)}%</div></div>`;
+  }
+  html += `<div class="day-titles"><h2>${day.title}</h2><div class="day-sub">${day.sub}</div></div>
+    <span class="tag ${day.type}">${day.type==='gym'?'GYM DAY':'REST DAY'}</span></div>`;
+
+  if(day.type==='gym'){
+    const totalSets = day.exercises.reduce((a,e)=>a+ (parseInt(e.sets)||0),0);
+    html += `<div class="quickstats">
+      <div class="qs"><div class="v">${day.exercises.length}</div><div class="l">Exercises</div></div>
+      <div class="qs"><div class="v">${totalSets}</div><div class="l">Total Sets</div></div>
+      <div class="qs"><div class="v">~${Math.round(day.exercises.length*9)}<span style="font-size:12px">m</span></div><div class="l">Est. Time</div></div>
+    </div>`;
+  }
+  if(day.note) html += `<div class="rest-note">${day.note}</div>`;
+  if(day.exercises.length){
+    html += `<div class="exlist">${day.exercises.map((ex,i)=>exerciseCard(ex, day.key+'-'+i, doneState[day.key].has(i))).join('')}</div>`;
+  }
+  mainEl.innerHTML = html;
+
+  // toggle open/close
+  mainEl.querySelectorAll('[data-toggle]').forEach(t=>{
+    t.addEventListener('click', ()=>{
+      const card=document.getElementById(t.dataset.toggle);
+      const wasOpen=card.classList.contains('open');
+      stopTimer();
+      mainEl.querySelectorAll('.exercise.open').forEach(c=>{
+        if(c!==card){c.classList.remove('open'); c.querySelector('.ex-panel-inner').innerHTML='';}
+      });
+      if(wasOpen){ card.classList.remove('open'); card.querySelector('.ex-panel-inner').innerHTML=''; }
+      else{
+        const idx=parseInt(t.dataset.toggle.split('-').pop());
+        const ex=day.exercises[idx];
+        const inner=card.querySelector('.ex-panel-inner');
+        inner.innerHTML=panelHTML(ex);
+        card.classList.add('open');
+        // image fallback
+        const imgs=inner.querySelectorAll('.demo img'); let failed=0;
+        imgs.forEach(im=>im.addEventListener('error',()=>{failed++; im.style.display='none'; if(failed===imgs.length) inner.querySelector('.fallback').style.display='flex';}));
+        wireTimer(inner);
+      }
+    });
+  });
+
+  // check toggles
+  mainEl.querySelectorAll('[data-check]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const uid=btn.dataset.check;
+      const idx=parseInt(uid.split('-').pop());
+      const set=doneState[activeKey];
+      if(set.has(idx)) set.delete(idx); else set.add(idx);
+      document.getElementById(uid).classList.toggle('done', set.has(idx));
+      // update day ring + quickstats + tab without full re-render of cards
+      const pct=dayProgress(day);
+      const dp=mainEl.querySelector('.day-prog');
+      if(dp){
+        const r=(54-5)/2,c=2*Math.PI*r;
+        const circ=dp.querySelectorAll('circle')[1];
+        circ.setAttribute('stroke-dashoffset', c*(1-pct));
+        circ.setAttribute('stroke', pct===1?'var(--green)':'var(--orange)');
+        dp.querySelector('.pct').textContent=Math.round(pct*100)+'%';
+      }
+      renderTabs();
+    });
+  });
+}
+
+renderTabs();
+renderMain();
+</script>
+</body>
+</html>
